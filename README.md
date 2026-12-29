@@ -34,7 +34,7 @@ assistant shows what it is doing (searching, reading a document).
 Conversations are saved: the history panel (a sheet on mobile) lists them, and the open
 one is in the URL (`/ask?id=...`), so reload and back/forward keep it. Older messages load
 as you scroll up. Admins see the token usage of each answer by hovering the gauge icon,
-and totals per day, user and model on `/admin/ai-usage`.
+and totals per feature (chat, summaries), day, user and model on `/admin/ai-usage`.
 
 The code lives in `features/ask/`.
 
@@ -139,6 +139,8 @@ app/                    # Next.js App Router pages (routing only)
     permissions/
     settings/
     summary-feedback/
+    ai-models/          # LLM list and the model each AI feature uses
+    ai-usage/
   (main)/               # Client (end-user) section
 
 components/

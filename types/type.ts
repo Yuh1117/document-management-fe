@@ -106,8 +106,10 @@ export interface IChatUsage {
 export interface IAiUsage {
   days: number
   daily: {
+    feature: AiFeature
     date: string
     model: string
+    /** Chat answers or document summaries, depending on the feature. */
     answers: number
     inputTokens: number
     cachedTokens: number
@@ -117,6 +119,7 @@ export interface IAiUsage {
   }[]
   questions: { date: string; questions: number }[]
   users: {
+    feature: AiFeature
     userId: string
     email: string
     name: string
@@ -223,10 +226,15 @@ export interface ISummaryFeedbackDocumentStats {
   totalCount: number
 }
 
-export interface ISummarizeModel {
-  version: string
+export type AiProvider = 'openai' | 'ollama'
+export type AiFeature = 'SUMMARIZE' | 'CHAT'
+
+export interface IAiModel {
+  id: string
+  provider: AiProvider
   modelName: string
-  isActive: boolean
+  /** Features currently using this model. */
+  features: AiFeature[]
   createdAt: string
 }
 

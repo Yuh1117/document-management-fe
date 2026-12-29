@@ -70,7 +70,7 @@ const EllipsisDropDown = ({
       >
         <EllipsisVertical size={16} />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start">
+      <DropdownMenuContent align="start" className="w-36">
         <DropdownMenuGroup>
           {type === 'document' && (
             <>
@@ -106,7 +106,7 @@ const EllipsisDropDown = ({
         <DropdownMenuGroup>
           <DropdownMenuSub>
             <DropdownMenuSubTrigger>
-              <UserRoundPlus className="size-4 me-2" />
+              <UserRoundPlus className="size-4" />
               {t('dropdown.share')}
             </DropdownMenuSubTrigger>
             <DropdownMenuPortal>
@@ -127,7 +127,7 @@ const EllipsisDropDown = ({
           {permission === 'OWNER' && (
             <DropdownMenuSub>
               <DropdownMenuSubTrigger>
-                <FolderOpen className="size-4 me-2" />
+                <FolderOpen className="size-4" />
                 {t('dropdown.arrange')}
               </DropdownMenuSubTrigger>
               <DropdownMenuPortal>
@@ -142,7 +142,7 @@ const EllipsisDropDown = ({
           )}
           <DropdownMenuSub>
             <DropdownMenuSubTrigger>
-              <Info className="size-4 me-2" />
+              <Info className="size-4" />
               {t('dropdown.info')}
             </DropdownMenuSubTrigger>
             <DropdownMenuPortal>

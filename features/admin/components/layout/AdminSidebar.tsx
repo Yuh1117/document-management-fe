@@ -1,7 +1,16 @@
 'use client'
 
 import * as React from 'react'
-import { ChartPie, Gauge, Lock, MessageSquareMore, Settings2, Shield, User } from 'lucide-react'
+import {
+  Bot,
+  ChartPie,
+  Gauge,
+  Lock,
+  MessageSquareMore,
+  Settings2,
+  Shield,
+  User,
+} from 'lucide-react'
 import { type LucideIcon } from 'lucide-react'
 
 import {
@@ -67,6 +76,12 @@ export function AdminSidebar(props: React.ComponentProps<typeof Sidebar>) {
       title: t('admin.summary_feedback'),
       url: '/admin/summary-feedback',
       icon: MessageSquareMore,
+      access: true,
+    },
+    {
+      title: t('admin.ai_models'),
+      url: '/admin/ai-models',
+      icon: Bot,
       access: true,
     },
     {
