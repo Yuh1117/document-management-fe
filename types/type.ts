@@ -106,8 +106,10 @@ export interface IChatUsage {
 export interface IAiUsage {
   days: number
   daily: {
+    feature: AiFeature
     date: string
     model: string
+    /** Chat answers or document summaries, depending on the feature. */
     answers: number
     inputTokens: number
     cachedTokens: number
@@ -117,6 +119,7 @@ export interface IAiUsage {
   }[]
   questions: { date: string; questions: number }[]
   users: {
+    feature: AiFeature
     userId: string
     email: string
     name: string

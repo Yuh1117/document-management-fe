@@ -17,12 +17,17 @@ import {
 } from '@/components/ui/table'
 import { cn } from '@/lib/utils'
 import { estimateCost, formatNumber as num, formatUsd } from '@/features/ask/lib/pricing'
-import type { IAiUsage } from '@/types/type'
+import type { AiFeature, IAiUsage } from '@/types/type'
 
 const RANGES = [7, 30, 90] as const
 const TOP_USERS = 10
+const FEATURES: { key: AiFeature; label: string }[] = [
+  { key: 'CHAT', label: 'admin.ai_model_chat' },
+  { key: 'SUMMARIZE', label: 'admin.ai_model_summarize' },
+]
 
 interface Totals {
+  /** Chat answers and document summaries. */
   answers: number
   inputTokens: number
   cachedTokens: number
@@ -112,8 +117,14 @@ const AiUsagePage = () => {
     const total = emptyTotals()
     const byDay = new Map<string, Totals>()
     const byModel = new Map<string, Totals>()
+    const byFeature: Record<AiFeature, Totals> = { CHAT: emptyTotals(), SUMMARIZE: emptyTotals() }
+    const summariesByDay = new Map<string, number>()
     for (const row of data.daily) {
       addRow(total, row)
+      addRow(byFeature[row.feature], row)
+      if (row.feature === 'SUMMARIZE') {
+        summariesByDay.set(row.date, (summariesByDay.get(row.date) ?? 0) + row.answers)
+      }
       if (!byDay.has(row.date)) byDay.set(row.date, emptyTotals())
       addRow(byDay.get(row.date)!, row)
       const model = row.model || '—'
@@ -141,7 +152,17 @@ const AiUsagePage = () => {
       )
       .slice(0, TOP_USERS)
 
-    return { total, questions, dates, byDay, questionsByDay, byModel, users }
+    return {
+      total,
+      questions,
+      dates,
+      byDay,
+      questionsByDay,
+      summariesByDay,
+      byFeature,
+      byModel,
+      users,
+    }
   }, [data])
 
   const total = view?.total
@@ -196,11 +217,15 @@ const AiUsagePage = () => {
 
         {view && total && (
           <>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
               <Stat
                 label={t('admin.ai_usage_questions')}
                 value={num(view.questions)}
-                hint={t('admin.ai_usage_answers_hint', { count: total.answers })}
+                hint={t('admin.ai_usage_answers_hint', { count: view.byFeature.CHAT.answers })}
+              />
+              <Stat
+                label={t('admin.ai_usage_summaries')}
+                value={num(view.byFeature.SUMMARIZE.answers)}
               />
               <Stat
                 label={t('admin.ai_usage_input')}
@@ -222,6 +247,39 @@ const AiUsagePage = () => {
             </div>
 
             <section className="rounded-xl border p-5 shadow-xs">
+              <h2 className="mb-3 font-medium">{t('admin.ai_usage_by_feature')}</h2>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{t('admin.ai_usage_feature')}</TableHead>
+                    <TableHead className="text-right">{t('admin.ai_usage_requests')}</TableHead>
+                    <TableHead className="text-right">{t('admin.ai_usage_input')}</TableHead>
+                    <TableHead className="text-right">{t('admin.ai_usage_cached')}</TableHead>
+                    <TableHead className="text-right">{t('admin.ai_usage_output')}</TableHead>
+                    <TableHead className="text-right">{t('admin.ai_usage_llm_calls')}</TableHead>
+                    <TableHead className="text-right">{t('admin.ai_usage_cost')}</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody className="tabular-nums">
+                  {FEATURES.map(({ key, label }) => {
+                    const f = view.byFeature[key]
+                    return (
+                      <TableRow key={key}>
+                        <TableCell className="font-medium">{t(label)}</TableCell>
+                        <TableCell className="text-right">{num(f.answers)}</TableCell>
+                        <TableCell className="text-right">{num(f.inputTokens)}</TableCell>
+                        <TableCell className="text-right">{num(f.cachedTokens)}</TableCell>
+                        <TableCell className="text-right">{num(f.outputTokens)}</TableCell>
+                        <TableCell className="text-right">{num(f.llmCalls)}</TableCell>
+                        <TableCell className="text-right">{costText(f)}</TableCell>
+                      </TableRow>
+                    )
+                  })}
+                </TableBody>
+              </Table>
+            </section>
+
+            <section className="rounded-xl border p-5 shadow-xs">
               <h2 className="mb-3 font-medium">{t('admin.ai_usage_by_day')}</h2>
               {view.dates.length === 0 ? (
                 <p className="py-6 text-center text-sm text-muted-foreground">
@@ -233,6 +291,7 @@ const AiUsagePage = () => {
                     <TableRow>
                       <TableHead>{t('admin.ai_usage_date')}</TableHead>
                       <TableHead className="text-right">{t('admin.ai_usage_questions')}</TableHead>
+                      <TableHead className="text-right">{t('admin.ai_usage_summaries')}</TableHead>
                       <TableHead className="text-right">{t('admin.ai_usage_input')}</TableHead>
                       <TableHead className="text-right">{t('admin.ai_usage_cached')}</TableHead>
                       <TableHead className="text-right">{t('admin.ai_usage_output')}</TableHead>
@@ -249,6 +308,9 @@ const AiUsagePage = () => {
                           <TableCell className="font-medium">{date}</TableCell>
                           <TableCell className="text-right">
                             {num(view.questionsByDay.get(date) ?? 0)}
+                          </TableCell>
+                          <TableCell className="text-right">
+                            {num(view.summariesByDay.get(date) ?? 0)}
                           </TableCell>
                           <TableCell className="text-right">{num(d.inputTokens)}</TableCell>
                           <TableCell className="text-right">{num(d.cachedTokens)}</TableCell>
@@ -276,7 +338,7 @@ const AiUsagePage = () => {
                     <TableHeader>
                       <TableRow>
                         <TableHead>{t('admin.ai_usage_user')}</TableHead>
-                        <TableHead className="text-right">{t('admin.ai_usage_answers')}</TableHead>
+                        <TableHead className="text-right">{t('admin.ai_usage_requests')}</TableHead>
                         <TableHead className="text-right">{t('admin.ai_usage_tokens')}</TableHead>
                         <TableHead className="text-right">{t('admin.ai_usage_cost')}</TableHead>
                       </TableRow>
@@ -309,7 +371,7 @@ const AiUsagePage = () => {
                     <TableHeader>
                       <TableRow>
                         <TableHead>{t('admin.model_name')}</TableHead>
-                        <TableHead className="text-right">{t('admin.ai_usage_answers')}</TableHead>
+                        <TableHead className="text-right">{t('admin.ai_usage_requests')}</TableHead>
                         <TableHead className="text-right">{t('admin.ai_usage_tokens')}</TableHead>
                         <TableHead className="text-right">{t('admin.ai_usage_cost')}</TableHead>
                       </TableRow>
