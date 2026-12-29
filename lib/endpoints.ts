@@ -80,7 +80,8 @@ export const endpoints = {
   'document-summary-feedback': (documentId: string | number) =>
     `/api/secure/documents/${documentId}/summary-feedback`,
   'summary-feedback-stats': '/api/secure/documents/summary-feedback/stats',
-  'summarize-models': '/api/admin/documents/summarize/models',
   'admin-ai-usage': '/api/admin/ai-usage',
-  'summarize-models-reload': '/api/admin/documents/summarize/models/reload',
+  'ai-models': '/api/admin/ai-models',
+  'ai-models-detail': (id: string | number) => `/api/admin/ai-models/${id}`,
+  'ai-models-assignment': (feature: string) => `/api/admin/ai-models/assignments/${feature}`,
 }

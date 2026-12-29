@@ -139,6 +139,8 @@ app/                    # Next.js App Router pages (routing only)
     permissions/
     settings/
     summary-feedback/
+    ai-models/          # LLM list and the model each AI feature uses
+    ai-usage/
   (main)/               # Client (end-user) section
 
 components/
